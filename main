@@ -1,0 +1,155 @@
+// Include the necessary libraries
+#include <AFMotor.h>
+#include <NewPing.h>
+#include <SoftwareSerial.h>
+
+// Define the speed of the motors
+#define Speed 220
+
+// Define the pins for ultrasonic sensor
+#define ECHO_PIN A5
+#define TRIGGER_PIN A4
+
+
+// Define the threshold for line detection
+#define LINE_THRESHOLD 500
+
+// Define the maximum distance for obstacle avoidance
+#define MAX_DISTANCE 10 // in centimeters
+
+// Create the motor objects
+AF_DCMotor M1(1);
+AF_DCMotor M2(2);
+AF_DCMotor M3(3);
+AF_DCMotor M4(4);
+
+NewPing sonar(TRIGGER_PIN, ECHO_PIN, MAX_DISTANCE);
+
+int distance = 0;
+int leftDistance;
+int rightDistance;
+bool object = false;
+
+// Line Following IR sensors
+#define irLeftPin A0
+#define irRightPin A1
+int irLeftValue;
+int irRightValue;
+
+bool bluetoothConnected = true;
+
+void setup() {
+  // Start the serial communication
+  Serial.begin(9600);
+
+  // Set the motor speeds
+  M1.setSpeed(Speed);
+  M2.setSpeed(Speed);
+  M3.setSpeed(Speed);
+  M4.setSpeed(Speed);
+}
+
+void loop() {
+  lineFollow(); // Prioritize line following
+
+  if (bluetoothConnected) {
+    bluetoothControl(); // Run Bluetooth control if connected
+  }
+
+  obstacleAvoidance(); // Obstacle avoidance function
+}
+
+
+void obstacleAvoidance() {
+  int distance = sonar.ping_cm(); // Get the distance from the ultrasonic sensor
+
+  if (distance > 0 && distance <= MAX_DISTANCE) {
+    backward();
+  }
+}
+
+
+void lineFollow() {
+  
+   irLeftValue = digitalRead(irLeftPin);
+   irRightValue = digitalRead(irRightPin);
+ 
+  distance = getDistance();
+  if (distance <= 10) {
+    stop();
+    Serial.println("Line Following: Stop");
+  }
+   else if (irLeftValue == 0 && irRightValue == 0) {
+    forward();
+    Serial.println("Line Following: Forward");
+  } else if (irLeftValue == 0 && irRightValue == 1) {
+    right();
+    Serial.println("Line Following: Left");
+  } else if (irLeftValue == 1 && irRightValue == 0) {
+    left();
+    Serial.println("Line Following: Right");
+  }else if (irLeftValue == 1 && irRightValue == 1) {
+    stop();
+    Serial.println("Line Following: Stop");
+  }
+}
+
+
+/******************Motor functions*****************/
+void forward() {
+  M1.run(FORWARD);
+  M2.run(FORWARD);
+  M3.run(FORWARD);
+  M4.run(FORWARD);
+}
+
+void backward() {
+  M1.run(BACKWARD);
+  M2.run(BACKWARD);
+  M3.run(BACKWARD);
+  M4.run(BACKWARD);
+}
+
+void right() {
+  M1.run(FORWARD);
+  M2.run(FORWARD);
+  M3.run(BACKWARD);
+  M4.run(BACKWARD);
+}
+
+void left() {
+  M1.run(BACKWARD);
+  M2.run(BACKWARD);
+  M3.run(FORWARD);
+  M4.run(FORWARD);
+}
+
+void stopMotors() {
+  M1.run(RELEASE);
+  M2.run(RELEASE);
+  M3.run(RELEASE);
+  M4.run(RELEASE);
+}
+
+// Function to handle Bluetooth connection event
+void handleBluetoothConnection(bool isConnected) {
+  bluetoothConnected = isConnected;
+
+  if (isConnected) {
+    // Enable Bluetooth control
+    enableBluetoothControl();
+  } else {
+    // Disable Bluetooth control
+    disableBluetoothControl();
+  }
+}
+
+// Function to enable Bluetooth control
+void enableBluetoothControl() {
+  // Add any specific setup or actions for enabling Bluetooth control
+}
+
+// Function to disable Bluetooth control
+void disableBluetoothControl() {
+  // Add any specific setup or actions for disabling Bluetooth control
+}
