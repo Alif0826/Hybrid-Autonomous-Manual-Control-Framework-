@@ -3,8 +3,6 @@
 ## Overview
 This project presents a Hybrid Autonomous-Manual Control Framework for hospital logistics robots. The system combines autonomous navigation with manual human control for efficient medical delivery.
 
-Based on IEEE BECITHCON 2025 research.
-
 ## Features
 - Autonomous line-following navigation
 - Obstacle detection and avoidance
